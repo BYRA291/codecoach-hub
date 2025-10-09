@@ -1,8 +1,14 @@
-import { X, User, Target, Clock, BookOpen, Calendar } from "lucide-react";
+import { useState } from "react";
+import { X, User, Target, Clock, BookOpen, Calendar, Send } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { toast } from "@/hooks/use-toast";
 
 interface StudentDetailsProps {
   student: any;
@@ -10,6 +16,10 @@ interface StudentDetailsProps {
 }
 
 export function StudentDetails({ student, onClose }: StudentDetailsProps) {
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailContent, setEmailContent] = useState("");
+  const [emailSubject, setEmailSubject] = useState("");
+  
   const studentDetails = {
     totalQuestions: 156,
     accuracy: student.accuracy,
@@ -17,6 +27,27 @@ export function StudentDetails({ student, onClose }: StudentDetailsProps) {
     mostStudiedLanguage: "Python",
     totalTime: student.totalTime,
     lastActivity: "Resolveu 3 exercícios de Python - Arrays"
+  };
+
+  const handleSendEmail = () => {
+    if (!emailSubject.trim() || !emailContent.trim()) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Por favor, preencha o assunto e o conteúdo do email.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Aqui você pode adicionar a lógica para enviar o email
+    toast({
+      title: "Email enviado!",
+      description: `Email enviado para ${student.email || student.name}`,
+    });
+    
+    setEmailOpen(false);
+    setEmailContent("");
+    setEmailSubject("");
   };
 
   return (
@@ -106,9 +137,52 @@ export function StudentDetails({ student, onClose }: StudentDetailsProps) {
 
           {/* Action Buttons */}
           <div className="flex gap-3 mt-6 pt-6 border-t">
-            <Button className="flex-1">
-              Enviar Mensagem
-            </Button>
+            <Dialog open={emailOpen} onOpenChange={setEmailOpen}>
+              <DialogTrigger asChild>
+                <Button className="flex-1">
+                  <Send className="h-4 w-4 mr-2" />
+                  Enviar Mensagem
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Enviar Email para {student.name}</DialogTitle>
+                  <DialogDescription>
+                    Email do aluno: {student.email || "email@exemplo.com"}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="subject">Assunto</Label>
+                    <Input
+                      id="subject"
+                      placeholder="Digite o assunto do email..."
+                      value={emailSubject}
+                      onChange={(e) => setEmailSubject(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="message">Mensagem</Label>
+                    <Textarea
+                      id="message"
+                      placeholder="Digite o conteúdo do email..."
+                      value={emailContent}
+                      onChange={(e) => setEmailContent(e.target.value)}
+                      className="min-h-[150px]"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-3">
+                  <Button variant="outline" onClick={() => setEmailOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleSendEmail}>
+                    <Send className="h-4 w-4 mr-2" />
+                    Enviar Email
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
             <Button variant="outline" className="flex-1">
               Sugerir Revisão
             </Button>
