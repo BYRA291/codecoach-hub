@@ -144,7 +144,7 @@ export function StudentDetails({ student, onClose }: StudentDetailsProps) {
                   Enviar Mensagem
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
+              <DialogContent className="sm:max-w-[500px] z-[60]">
                 <DialogHeader>
                   <DialogTitle>Enviar Email para {student.name}</DialogTitle>
                   <DialogDescription>
