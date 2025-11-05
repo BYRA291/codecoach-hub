@@ -26,7 +26,7 @@ export function DashboardHeader() {
             variant="outline"
             size="sm"
             className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-            onClick={() => {localStorage.removeItem("token"); window.location.href = "https://coderbot.shop/"}}
+            onClick={() => {localStorage.removeItem("token"); window.location.href = "https://coderbot.shop/";}}
           >
             <LogOut
               className="h-4 w-4 mr-2"
